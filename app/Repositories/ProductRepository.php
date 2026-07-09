@@ -98,4 +98,26 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
     {
         $product->increment('view_count');
     }
+   public function getRelatedProducts(int $productId, int $limit = 4)
+{
+    $product = $this->model->findOrFail($productId);
+
+    return $this->model
+        ->with([
+            'category',
+            'brand',
+            'images'
+        ])
+        ->where(function ($query) use ($product) {
+
+            $query->where('category_id', $product->category_id)
+                  ->orWhere('brand_id', $product->brand_id);
+
+        })
+        ->where('id', '<>', $productId)
+        ->where('is_active', true)
+        ->orderByDesc('view_count')
+        ->limit($limit)
+        ->get();
+}
 }

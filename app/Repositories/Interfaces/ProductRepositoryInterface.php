@@ -14,6 +14,8 @@ interface ProductRepositoryInterface
 
     public function updateProduct(Product $product, array $data);
 
+   public function getRelatedProducts(int $productId, int $limit = 4);
+   
     public function deleteProduct(Product $product);
 
     public function incrementViewCount(Product $product);

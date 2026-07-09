@@ -185,4 +185,8 @@ class ProductService
                 $data['specifications']
             );
     }
+    public function getRelatedProducts(int $productId, int $limit = 4)
+{
+    return $this->productRepository->getRelatedProducts($productId, $limit);
+}
 }

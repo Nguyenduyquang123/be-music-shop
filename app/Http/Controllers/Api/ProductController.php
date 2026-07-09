@@ -22,10 +22,20 @@ class ProductController extends Controller
         );
     }
 
-    public function show($id)
+    public function show($id, Request $request)
     {
+          $product = $this->productService->show($id);
+        if ($request->query('mode') !== 'admin') {
+            $this->productService->increaseView($id);
+        }
+
         return new ProductResource(
-            $this->productService->show($id)
+            $product->fresh([
+                'category',
+                'brand',
+                'images',
+                'specifications'
+            ])
         );
     }
 
@@ -55,14 +65,12 @@ class ProductController extends Controller
             'data'=>new ProductResource($product)
         ]);
     }
-
     public function destroy($id)
     {
-        $this->productService->destroy($id);
+        $this->service->delete($id);
 
         return response()->json([
-            'success'=>true,
-            'message'=>'Xóa sản phẩm thành công.'
+            'message'=>'Xóa thành công.'
         ]);
     }
 
@@ -73,5 +81,11 @@ class ProductController extends Controller
         return response()->json([
             'success'=>true
         ]);
+    }
+    public function related(int $id)
+    {
+        $products = $this->productService->getRelatedProducts($id);
+
+        return ProductResource::collection($products);
     }
 }
